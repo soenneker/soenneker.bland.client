@@ -15,6 +15,7 @@ namespace Soenneker.Bland.Client;
 /// <inheritdoc cref="IBlandClientUtil" />
 public sealed class BlandClientUtil : IBlandClientUtil
 {
+    private static readonly Uri _defaultAddress = new("https://api.bland.ai/v1/");
     private readonly IHttpClientCache _httpClientCache;
     private readonly string _apiKey;
     private readonly string? _encryptedKey;
@@ -24,7 +25,7 @@ public sealed class BlandClientUtil : IBlandClientUtil
     {
         _httpClientCache = httpClientCache;
         _apiKey = configuration.GetStringStrict("Bland:ApiKey");
-        _encryptedKey = configuration.GetValue<string>("Bland:EncryptedKey");
+        _encryptedKey = configuration["Bland:EncryptedKey"];
     }
 
     public ValueTask<HttpClient> Get(CancellationToken cancellationToken = default)
@@ -42,7 +43,7 @@ public sealed class BlandClientUtil : IBlandClientUtil
 
             return new HttpClientOptions
             {
-                BaseAddress = new Uri("https://api.bland.ai/v1/"),
+                BaseAddress = _defaultAddress,
                 DefaultRequestHeaders = headers
             };
         }, cancellationToken);
